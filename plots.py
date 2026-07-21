@@ -12,6 +12,7 @@ import tqdm
 from multiprocessing import Pool
 
 import matplotlib
+matplotlib.use("Agg")
 matplotlib.rcParams['font.family'] = 'STIXGeneral'
 matplotlib.rcParams.update({'font.size': 22})
 
