@@ -9,7 +9,7 @@ import os.path
 import argparse
 import matplotlib.pyplot as plt
 import tqdm
-from multiprocessing import Pool
+from multiprocessing import get_context
 
 import matplotlib
 matplotlib.use("Agg")
@@ -332,7 +332,7 @@ def plot_screenshot(args_screenshot):
             x, y, dens, phase, velx, vely = \
                     read_phase_file( os.path.join(args.input,
                                         "phase_"+idname+str(i+1)+".out") )
-        except: continue
+        except FileNotFoundError: continue
         xCirc, yCirc = read_kelvin(
                 os.path.join(args.input, "Kelvin_"+idname+str(i+1)+".out"), ifKelvin )
         Phase = np.transpose(np.reshape(phase, (lenx, leny)))
@@ -685,7 +685,9 @@ if __name__ == '__main__':
                         lenx, leny, dt*ntout, args.cs, fracCellOut,
                         args.potential, ifActivePar, vxBg, vyBg, minPin,
                         maxPin, L1, L2, Pin) for i in range(nchuncks)]
-    pool = Pool(processes=args.nprocs)
+    # the workers use the global variables of this script: start them with
+    #  fork (the default start method changed in Python 3.14)
+    pool = get_context("fork").Pool(processes=args.nprocs)
     plots = list( tqdm.tqdm(pool.imap(plot_screenshot, args_screenshot),
                             total=nchuncks, desc="Plotting") )
 
