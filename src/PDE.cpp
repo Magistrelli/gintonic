@@ -565,7 +565,7 @@ void GPE::EvStuff(const unsigned int it, const unsigned int delta,
             }
             circuit.close();
         }
-    } else if (newt%static_cast<int>(delta/5) == 0) {
+    } else if (newt%max(1, static_cast<int>(delta/5)) == 0) {
         cout << "step: " << newt << ",  " << flush;
     }
 }
